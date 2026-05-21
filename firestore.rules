@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global SAFETY NET Catch-all: Deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper to validate single document target IDs
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+
+    // BIMTEK CONFIG
+    // Path: /configs/main
+    match /configs/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow create, update: if isValidId(configId) && isValidBimtekConfig(request.resource.data);
+      allow delete: if false; // Config cannot be deleted
+    }
+
+    // PARTICIPANT
+    // Path: /participants/{nik}
+    match /participants/{nik} {
+      allow get: if isValidId(nik);
+      allow list: if true;
+      allow create, update: if isValidId(nik) && isValidParticipant(request.resource.data);
+      allow delete: if isValidId(nik);
+    }
+
+    // ATTENDANCE LOG
+    // Path: /attendance/{logId}
+    match /attendance/{logId} {
+      allow get: if isValidId(logId);
+      allow list: if true;
+      allow create, update: if isValidId(logId) && isValidAttendanceLog(request.resource.data);
+      allow delete: if isValidId(logId);
+    }
+
+    // Validation validation helper for BimtekConfig
+    function isValidBimtekConfig(data) {
+      return data.title is string && data.title.size() <= 300
+        && data.organizer is string && data.organizer.size() <= 200
+        && data.durationDays is int && data.durationDays >= 1 && data.durationDays <= 50
+        && data.activeDay is int && data.activeDay >= 1 && data.activeDay <= 50
+        && data.startDate is string && data.startDate.size() <= 30
+        && data.location is string && data.location.size() <= 500
+        && (data.keys().size() >= 6 && data.keys().size() <= 8);
+    }
+
+    // Validation validation helper for Participant
+    function isValidParticipant(data) {
+      return data.nik is string && data.nik.size() == 16
+        && data.nama is string && data.nama.size() <= 150
+        && data.instansi is string && data.instansi.size() <= 150
+        && data.phone is string && data.phone.size() <= 30
+        && data.signatureBase64 is string && data.signatureBase64.size() <= 5000000
+        && data.registeredAt is string && data.registeredAt.size() <= 35
+        && (data.keys().size() >= 6 && data.keys().size() <= 10);
+    }
+
+    // Validation validation helper for AttendanceLog
+    function isValidAttendanceLog(data) {
+      return data.id is string && data.id.size() <= 100
+        && data.nik is string && data.nik.size() == 16
+        && data.day is int && data.day >= 1 && data.day <= 50
+        && data.timestamp is string && data.timestamp.size() <= 35
+        && data.signatureBase64 is string && data.signatureBase64.size() <= 5000000
+        && (data.keys().size() == 5);
+    }
+  }
+}

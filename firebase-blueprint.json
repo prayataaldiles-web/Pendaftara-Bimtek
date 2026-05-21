@@ -1,0 +1,122 @@
+{
+  "entities": {
+    "BimtekConfig": {
+      "title": "BimtekConfig",
+      "description": "Konfigurasi detail acara Bimbingan Teknis",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Judul acara Bimtek"
+        },
+        "organizer": {
+          "type": "string",
+          "description": "Instansi penyelenggara"
+        },
+        "durationDays": {
+          "type": "integer",
+          "description": "Durasi durasi pelaksanaan dalam hari"
+        },
+        "activeDay": {
+          "type": "integer",
+          "description": "Hari aktif absensi saat ini"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Tanggal mulai acara YYYY-MM-DD"
+        },
+        "location": {
+          "type": "string",
+          "description": "Lokasi detail pelaksanaan"
+        },
+        "apiLink": {
+          "type": "string",
+          "description": "Tautan API sinkronisasi opsional ke Google Sheets"
+        }
+      },
+      "required": ["title", "organizer", "durationDays", "activeDay", "startDate", "location"]
+    },
+    "Participant": {
+      "title": "Participant",
+      "description": "Data peserta bimbingan teknis yang terdaftar",
+      "type": "object",
+      "properties": {
+        "nik": {
+          "type": "string",
+          "description": "Nomor Induk Kependudukan (16 digit harafiah)"
+        },
+        "nama": {
+          "type": "string",
+          "description": "Nama lengkap peserta"
+        },
+        "instansi": {
+          "type": "string",
+          "description": "Asal instansi atau daerah utusan"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Nomor ponsel WA"
+        },
+        "ktpBase64": {
+          "type": "string",
+          "description": "Data gambar KTP terkompresi Base64 (opsional)"
+        },
+        "signatureBase64": {
+          "type": "string",
+          "description": "Data tanda tangan asli peserta terkompresi Base64"
+        },
+        "registeredAt": {
+          "type": "string",
+          "description": "ISO Timestamp pendaftaran peserta"
+        },
+        "rawKtpData": {
+          "type": "object",
+          "description": "Data ekstraksi analitik detail KTP dari Google Gemini"
+        }
+      },
+      "required": ["nik", "nama", "instansi", "phone", "signatureBase64", "registeredAt"]
+    },
+    "AttendanceLog": {
+      "title": "AttendanceLog",
+      "description": "Catatan daftar hadir harian peserta",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier berupa nik_hari atau UUID"
+        },
+        "nik": {
+          "type": "string",
+          "description": "NIK 16 digit peserta yang bersangkutan"
+        },
+        "day": {
+          "type": "integer",
+          "description": "Nomor urutan hari absensi"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "ISO Timestamp waktu absensi dilakukan"
+        },
+        "signatureBase64": {
+          "type": "string",
+          "description": "Data tanda tangan absensi terkompresi Base64"
+        }
+      },
+      "required": ["id", "nik", "day", "timestamp", "signatureBase64"]
+    }
+  },
+  "firestore": {
+    "configs/main": {
+      "schema": "BimtekConfig",
+      "description": "Konfigurasi global aplikasi"
+    },
+    "participants/{nik}": {
+      "schema": "Participant",
+      "description": "Koleksi data peserta terdaftar dengan ID dokumen berupa NIK"
+    },
+    "attendance/{logId}": {
+      "schema": "AttendanceLog",
+      "description": "Koleksi rekapan kehadiran harian peserta dengan ID dokumen berupa NIK_HariAbsensi"
+    }
+  }
+}
