@@ -438,8 +438,8 @@ export default function RegistrationForm({
             <h3 className="text-lg sm:text-xl font-extrabold font-display text-slate-800">
               Selamat, Pendaftaran Berhasil!
             </h3>
-            <p className="text-xs sm:text-sm text-slate-400 font-sans max-w-[320px] mx-auto leading-relaxed font-semibold">
-              Kartu Peserta Anda telah terbit. Silakan memotret/mengambil tangkapan layar (screenshot) kartu ini.
+            <p className="text-xs sm:text-xs text-slate-500 font-sans max-w-[360px] mx-auto leading-relaxed font-medium">
+              Kartu Peserta Anda telah terbit. Silakan klik tombol <strong className="text-teal-600">Simpan File Gambar</strong> di bawah kartu untuk menyimpannya langsung ke galeri perangkat Anda.
             </p>
           </div>
 

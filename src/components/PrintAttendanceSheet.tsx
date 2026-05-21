@@ -199,32 +199,7 @@ export default function PrintAttendanceSheet({
             </table>
           </div>
 
-          {/* Legal / Accountability Sign-off Footer block (Tanda Tangan Panitia SPTB) */}
-          <div className="mt-12 grid grid-cols-2 gap-6 text-[11px] font-sans text-slate-700 break-inside-avoid print:mt-10" style={{ pageBreakInside: 'avoid' }}>
-            <div className="space-y-1.5 text-left border border-slate-100 rounded-xl p-4 bg-slate-50/30 print:border-0 print:p-0">
-              <span className="block text-[8px] uppercase tracking-wider text-slate-400 font-bold font-mono">REKAP STATUS ABSENSI</span>
-              <div>Total Peserta Terdaftar: <strong className="text-slate-900">{participants.length} Orang</strong></div>
-              <div>Persentase Rata-rata Kehadiran: <strong className="text-slate-900">{participants.length > 0 ? Math.round((attendanceLogs.length / (participants.length * config.durationDays)) * 100) : 0}%</strong></div>
-              <div className="text-[9.5px] text-slate-400 font-mono mt-1 font-semibold leading-normal">
-                Dokumen bukti eviden diterbitkan otomatis terintegrasi online cloud oleh sistem portal registrasi elektronik.
-              </div>
-            </div>
-
-            <div className="text-center flex flex-col items-center justify-between min-h-32">
-              <div className="space-y-1 text-center">
-                <span>Padang, {getFormattedDate()}</span>
-                <span className="block font-bold text-slate-800">Pejabat Pelaksana Teknis Kegiatan (PPTK)</span>
-              </div>
-              
-              {/* Write/Physical Sign slot placeholder */}
-              <div className="h-12 w-48 border-b border-dashed border-slate-400/80 print:border-slate-500"></div>
-
-              <div className="space-y-0.5 text-center">
-                <strong className="block text-slate-900 uppercase underline text-xs">___________________________________</strong>
-                <span className="block font-mono text-[9.5px] text-slate-500">NIP. </span>
-              </div>
-            </div>
-          </div>
+          {/* Legal / Accountability Sign-off Footer block removed */}
 
         </div>
       </div>

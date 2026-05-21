@@ -32,49 +32,9 @@ const DEFAULT_CONFIG: BimtekConfig = {
   location: 'Kyriad Bumiminang Hotel, Kota Padang',
 };
 
-const DEFAULT_PARTICIPANTS: Participant[] = [
-  {
-    nik: '1371012010830005',
-    nama: 'Syahrul Ramadhan',
-    instansi: 'Kota Bukittinggi',
-    phone: '081267891234',
-    signatureBase64: MOCK_SIG_1,
-    registeredAt: '2026-05-20T08:00:00Z',
-  },
-  {
-    nik: '1304011504910002',
-    nama: 'Zainal Arifin',
-    instansi: 'Kab. Tanah Datar',
-    phone: '085299003311',
-    signatureBase64: MOCK_SIG_2,
-    registeredAt: '2026-05-20T08:15:00Z',
-  },
-  {
-    nik: '1302010508880007',
-    nama: 'Fitria Ningsih',
-    instansi: 'Kota Padang',
-    phone: '081374567812',
-    signatureBase64: MOCK_SIG_1,
-    registeredAt: '2026-05-20T08:22:00Z',
-  }
-];
+const DEFAULT_PARTICIPANTS: Participant[] = [];
 
-const DEFAULT_ATTENDANCE: AttendanceLog[] = [
-  {
-    id: 'att-1',
-    nik: '1371012010830005',
-    day: 1,
-    timestamp: '2026-05-20T08:05:00Z',
-    signatureBase64: MOCK_SIG_1,
-  },
-  {
-    id: 'att-2',
-    nik: '1304011504910002',
-    day: 1,
-    timestamp: '2026-05-20T08:17:00Z',
-    signatureBase64: MOCK_SIG_2,
-  }
-];
+const DEFAULT_ATTENDANCE: AttendanceLog[] = [];
 
 export default function App() {
   // Navigation View: 'welcome' | 'register' | 'attendance' | 'admin'
@@ -118,25 +78,32 @@ export default function App() {
       // 2. Participants Subscription: listen to participants collection
       const participantsColRef = collection(db, 'participants');
       unsubParticipants = onSnapshot(participantsColRef, async (snapshot) => {
+        const list: Participant[] = [];
         if (!snapshot.empty) {
-          const list: Participant[] = [];
           snapshot.forEach((d) => {
             list.push(d.data() as Participant);
           });
-          // Sort participants by registeredAt descending
+        }
+        
+        // Clean up legacy sample participants immediately if found in database
+        const sampleNiks = ['1371012010830005', '1304011504910002', '1302010508880007'];
+        const foundSamples = list.filter(p => sampleNiks.includes(p.nik));
+        if (foundSamples.length > 0) {
+          for (const s of foundSamples) {
+            try {
+              await deleteDoc(doc(db, 'participants', s.nik));
+            } catch (err) {
+              console.warn("Clean up legacy participant failed:", err);
+            }
+          }
+          const filtered = list.filter(p => !sampleNiks.includes(p.nik));
+          filtered.sort((a, b) => new Date(b.registeredAt).getTime() - new Date(a.registeredAt).getTime());
+          setParticipants(filtered);
+        } else {
           list.sort((a, b) => new Date(b.registeredAt).getTime() - new Date(a.registeredAt).getTime());
           setParticipants(list);
-          setIsDbLoading(false);
-        } else {
-          // Send DEFAULT_PARTICIPANTS to Firestore to seed initially if totally empty
-          try {
-            for (const p of DEFAULT_PARTICIPANTS) {
-              await setDoc(doc(db, 'participants', p.nik), p);
-            }
-          } catch (err) {
-            console.error("Gagal men-seed peserta awal di Firestore:", err);
-          }
         }
+        setIsDbLoading(false);
       }, (error) => {
         handleFirestoreError(error, OperationType.LIST, 'participants');
       });
@@ -144,23 +111,29 @@ export default function App() {
       // 3. Attendance Subscription: listen to attendance collection
       const attendanceColRef = collection(db, 'attendance');
       unsubAttendance = onSnapshot(attendanceColRef, async (snapshot) => {
+        const list: AttendanceLog[] = [];
         if (!snapshot.empty) {
-          const list: AttendanceLog[] = [];
           snapshot.forEach((d) => {
             list.push(d.data() as AttendanceLog);
           });
-          // Sort attendance logs by timestamp descending
+        }
+
+        const sampleNiks = ['1371012010830005', '1304011504910002', '1302010508880007'];
+        const sampleAtts = list.filter(l => sampleNiks.includes(l.nik) || l.id === 'att-1' || l.id === 'att-2');
+        if (sampleAtts.length > 0) {
+          for (const s of sampleAtts) {
+            try {
+              await deleteDoc(doc(db, 'attendance', s.id));
+            } catch (err) {
+              console.warn("Clean up legacy attendance failed:", err);
+            }
+          }
+          const filtered = list.filter(l => !sampleNiks.includes(l.nik) && l.id !== 'att-1' && l.id !== 'att-2');
+          filtered.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+          setAttendanceLogs(filtered);
+        } else {
           list.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
           setAttendanceLogs(list);
-        } else {
-          // Send DEFAULT_ATTENDANCE to Firestore to seed initially if totally empty
-          try {
-            for (const att of DEFAULT_ATTENDANCE) {
-              await setDoc(doc(db, 'attendance', att.id), att);
-            }
-          } catch (err) {
-            console.error("Gagal men-seed absensi awal di Firestore:", err);
-          }
         }
       }, (error) => {
         handleFirestoreError(error, OperationType.LIST, 'attendance');

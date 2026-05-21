@@ -433,22 +433,14 @@ export default function ParticipantCard({ participant, config }: ParticipantCard
         </div>
 
         {/* Action Button to copy/print card */}
-        <div className="mt-5 grid grid-cols-2 gap-2 print:hidden" data-html2canvas-ignore="true">
+        <div className="mt-5 print:hidden" data-html2canvas-ignore="true">
           <button
             onClick={handleDownloadJpg}
             disabled={isDownloading}
-            className="inline-flex items-center justify-center gap-1.5 bg-teal-600 hover:bg-teal-700 disabled:bg-teal-300 text-white rounded-lg py-2 text-xs font-bold transition shadow-sm cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 disabled:bg-teal-300 text-white rounded-xl py-3 text-xs font-bold transition shadow-sm cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" />
-            {isDownloading ? 'Menyimpan...' : 'Simpan di HP'}
-          </button>
-          
-          <button
-            onClick={handlePrint}
-            className="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 rounded-lg py-2 text-xs font-bold transition cursor-pointer border border-slate-200/60"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            Cetak PDF
+            <Download className="w-4 h-4" />
+            {isDownloading ? 'Sedang Memproses Gambar...' : 'Simpan File Gambar'}
           </button>
         </div>
       </div>
